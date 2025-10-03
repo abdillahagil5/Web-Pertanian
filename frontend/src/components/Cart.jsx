@@ -125,6 +125,7 @@ const Cart = () => {
                               variant="outline"
                               size="sm"
                               onClick={() => updateQuantity(item.id, item.qty + 1)}
+                              aria-label="Tambah jumlah"
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
