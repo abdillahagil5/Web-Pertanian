@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { cartItems, formatPrice } from '../data/mockData';
 import { Button } from './ui/button';
-import { Card, CardContent } from './ui/card';
-import { Separator } from './ui/separator';
 import { Input } from './ui/input';
-import { Trash2, Plus, Minus, ShoppingCart, ArrowLeft } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 const Cart = () => {
@@ -23,187 +20,153 @@ const Cart = () => {
   };
 
   const removeItem = (id) => {
-    setItems(items.filter(item => item.id !== id));
-    toast({
-      title: "Produk dihapus",
-      description: "Produk berhasil dihapus dari keranjang",
-      variant: "destructive"
-    });
+    const confirmed = window.confirm('Yakin ingin dihapus ?');
+    if (confirmed) {
+      setItems(items.filter(item => item.id !== id));
+      toast({
+        title: "Produk dihapus",
+        description: "Produk berhasil dihapus dari keranjang",
+        variant: "destructive"
+      });
+    }
   };
 
   const calculateTotal = () => {
     return items.reduce((total, item) => total + (item.harga * item.qty), 0);
   };
 
-  const EmptyCart = () => (
-    <div className="text-center py-16">
-      <ShoppingCart className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-      <h3 className="text-2xl font-semibold text-gray-700 mb-4">Keranjang Belanja Kosong</h3>
-      <p className="text-gray-500 mb-8">Belum ada produk yang ditambahkan ke keranjang</p>
-      <Button size="lg" className="bg-orange-500 hover:bg-orange-600">
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Mulai Belanja
-      </Button>
-    </div>
-  );
-
-  if (items.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="container mx-auto px-4 py-8">
-          <div className="max-w-4xl mx-auto">
-            <Card>
-              <CardContent className="p-8">
-                <EmptyCart />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white" style={{ paddingBottom: '300px' }}>
       <div className="container mx-auto px-4 py-8">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Keranjang Belanja</h1>
-            <p className="text-gray-600">{items.length} produk dalam keranjang</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-4">
-              {items.map((item) => (
-                <Card key={item.id} className="overflow-hidden hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row gap-4">
-                      {/* Product Image */}
-                      <div className="flex-shrink-0">
+        {/* Header with underline */}
+        <h2 className="text-2xl font-bold mb-6" style={{ width: '100%', borderBottom: '4px solid #ff8680', paddingBottom: '8px' }}>
+          <b>Keranjang</b>
+        </h2>
+        
+        {/* Traditional Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full table-auto border-collapse">
+            {items.length > 0 ? (
+              <>
+                <thead>
+                  <tr className="bg-gray-50">
+                    <th className="border px-4 py-3 text-left font-semibold">No</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Image</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Nama</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Harga</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Qty</th>
+                    <th className="border px-4 py-3 text-left font-semibold">SubTotal</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item, index) => (
+                    <tr key={item.id} className="hover:bg-gray-50">
+                      <td className="border px-4 py-3 font-medium">{index + 1}</td>
+                      <td className="border px-4 py-3">
                         <img 
                           src={item.image} 
                           alt={item.nama}
-                          className="w-32 h-32 object-cover rounded-lg border"
+                          className="w-24 h-24 object-cover rounded"
                         />
-                      </div>
-                      
-                      {/* Product Info */}
-                      <div className="flex-1 space-y-3">
+                      </td>
+                      <td className="border px-4 py-3">
                         <div>
-                          <h3 className="font-semibold text-lg text-gray-900 mb-1">{item.nama}</h3>
-                          <p className="text-sm text-gray-500">Kategori: {item.kategori}</p>
-                          <p className="text-sm text-gray-500">Kode: {item.kode_produk}</p>
+                          <div className="font-medium">{item.nama}</div>
+                          <div className="text-sm text-gray-500">Kategori: {item.kategori}</div>
+                          <div className="text-sm text-gray-500">Kode: {item.kode_produk}</div>
                         </div>
-                        
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                          {/* Price */}
-                          <div>
-                            <p className="text-xl font-bold text-orange-600">{formatPrice(item.harga)}</p>
-                            <p className="text-sm text-gray-500">per unit</p>
-                          </div>
-                          
-                          {/* Quantity Controls */}
-                          <div className="flex items-center gap-3">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => updateQuantity(item.id, item.qty - 1)}
-                              disabled={item.qty <= 1}
-                            >
-                              <Minus className="h-4 w-4" />
-                            </Button>
-                            <Input
-                              type="number"
-                              value={item.qty}
-                              onChange={(e) => updateQuantity(item.id, parseInt(e.target.value) || 1)}
-                              className="w-16 text-center"
-                              min="1"
-                            />
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => updateQuantity(item.id, item.qty + 1)}
-                              aria-label="Tambah jumlah"
-                            >
-                              <Plus className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                        
-                        {/* Subtotal and Actions */}
-                        <div className="flex items-center justify-between pt-3 border-t">
-                          <div>
-                            <p className="text-sm text-gray-500">Subtotal:</p>
-                            <p className="text-lg font-semibold text-gray-900">
-                              {formatPrice(item.harga * item.qty)}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
+                      </td>
+                      <td className="border px-4 py-3 font-medium">
+                        {formatPrice(item.harga)}
+                      </td>
+                      <td className="border px-4 py-3">
+                        <Input
+                          type="number"
+                          value={item.qty}
+                          onChange={(e) => updateQuantity(item.id, parseInt(e.target.value) || 1)}
+                          className="w-20 text-center"
+                          min="1"
+                        />
+                      </td>
+                      <td className="border px-4 py-3 font-medium">
+                        {formatPrice(item.harga * item.qty)}
+                      </td>
+                      <td className="border px-4 py-3">
+                        <div className="flex gap-2">
+                          <Button 
+                            variant="default"
+                            size="sm"
+                            className="bg-yellow-500 hover:bg-yellow-600 text-white"
+                            onClick={() => updateQuantity(item.id, item.qty)}
+                          >
+                            Update
+                          </Button>
+                          <Button 
+                            variant="destructive"
                             size="sm"
                             onClick={() => removeItem(item.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
                           >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            Hapus
+                            Delete
                           </Button>
                         </div>
+                      </td>
+                    </tr>
+                  ))}
+                  
+                  {/* Grand Total Row */}
+                  <tr>
+                    <td colSpan="7" className="border px-4 py-3 text-right font-bold bg-gray-50">
+                      Grand Total = {formatPrice(calculateTotal())}
+                    </td>
+                  </tr>
+                  
+                  {/* Action Buttons Row */}
+                  <tr>
+                    <td colSpan="7" className="border px-4 py-3 text-right">
+                      <div className="flex justify-end gap-3">
+                        <Button 
+                          className="bg-green-600 hover:bg-green-700 text-white"
+                          onClick={() => window.location.href = '/'}
+                        >
+                          Lanjutkan Belanja
+                        </Button>
+                        <Button 
+                          className="bg-blue-600 hover:bg-blue-700 text-white"
+                          onClick={() => alert('Checkout functionality - akan diimplementasi dengan backend')}
+                        >
+                          Checkout
+                        </Button>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
-              <Card className="sticky top-8">
-                <CardContent className="p-6">
-                  <h3 className="text-xl font-semibold mb-4">Ringkasan Pesanan</h3>
-                  
-                  <div className="space-y-3">
-                    {items.map((item) => (
-                      <div key={item.id} className="flex justify-between text-sm">
-                        <span className="text-gray-600">{item.nama} (x{item.qty})</span>
-                        <span className="font-medium">{formatPrice(item.harga * item.qty)}</span>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <Separator className="my-4" />
-                  
-                  <div className="flex justify-between items-center mb-6">
-                    <span className="text-lg font-semibold">Total:</span>
-                    <span className="text-2xl font-bold text-orange-600">
-                      {formatPrice(calculateTotal())}
-                    </span>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white" size="lg">
-                      Checkout Sekarang
-                    </Button>
-                    <Button variant="outline" className="w-full" size="lg">
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Lanjutkan Belanja
-                    </Button>
-                  </div>
-                  
-                  <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-                    <div className="flex items-center gap-2 text-blue-800">
-                      <ShoppingCart className="h-4 w-4" />
-                      <span className="text-sm font-medium">Gratis Ongkir</span>
-                    </div>
-                    <p className="text-xs text-blue-600 mt-1">
-                      Untuk pembelian di atas Rp 500.000
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </>
+            ) : (
+              <>
+                <thead>
+                  <tr className="bg-gray-50">
+                    <th className="border px-4 py-3 text-left font-semibold">No</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Image</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Nama</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Harga</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Qty</th>
+                    <th className="border px-4 py-3 text-left font-semibold">SubTotal</th>
+                    <th className="border px-4 py-3 text-left font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colSpan="7" className="border px-4 py-8 text-center bg-yellow-100">
+                      <h5 className="text-lg font-bold">
+                        <b>KERANJANG BELANJA ANDA KOSONG</b>
+                      </h5>
+                    </td>
+                  </tr>
+                </tbody>
+              </>
+            )}
+          </table>
         </div>
       </div>
     </div>
