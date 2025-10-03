@@ -5,7 +5,7 @@ import { Input } from './ui/input';
 import { useToast } from '../hooks/use-toast';
 
 const Cart = () => {
-  const [items, setItems] = useState(cartItems);
+  const [items, setItems] = useState([]);
   const { toast } = useToast();
 
   const updateQuantity = (id, newQty) => {
