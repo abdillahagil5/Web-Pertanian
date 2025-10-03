@@ -8,7 +8,7 @@ import { Trash2, Plus, Minus, ShoppingCart, ArrowLeft } from 'lucide-react';
 import { useToast } from '../hooks/use-toast';
 
 const Cart = () => {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(cartItems);
   const { toast } = useToast();
 
   const updateQuantity = (id, newQty) => {
